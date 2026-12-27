@@ -3,6 +3,7 @@ import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from turtlesim_msgs.msg import Pose
+from std_srvs.srv import SetBool
 
 
 class Avoid(Node):
@@ -12,8 +13,14 @@ class Avoid(Node):
         self.create_subscription(Pose, '/turtle1/pose', self.on_pose, 10)
         self.declare_parameter('speed', 2.0)
         self.declare_parameter('turn_rate', 2.0)
+        self.paused = False
+        self.create_service(SetBool, 'pause', self.on_pause)
 
     def on_pose(self, pose):
+        if self.paused:
+            self.pub.publish(Twist())    # all zeros: stop
+            return
+        
         # the point 1.5 units ahead of the turtle
         x = pose.x + 1.5 * math.cos(pose.theta)
         y = pose.y + 1.5 * math.sin(pose.theta)
@@ -30,6 +37,11 @@ class Avoid(Node):
 
         self.pub.publish(msg)
 
+    def on_pause(self, request, response):
+        self.paused = request.data    # True or False from the caller
+        response.success = True
+        response.message = 'paused' if self.paused else 'running'
+        return response
 
 def main():
     rclpy.init()
