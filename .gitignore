@@ -1,0 +1,25 @@
+
+# ROS 2 / Colcon generated directories
+build/
+install/
+log/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# C++ compiled files
+*.o
+*.a
+*.so
+
+# IDE settings
+.vscode/
+.idea/
+
+# Linux temporary files
+*~
+.DS_Store
+
+# Environment files and local settings
+.env
