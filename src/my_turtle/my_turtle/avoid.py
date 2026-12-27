@@ -10,6 +10,8 @@ class Avoid(Node):
         super().__init__('avoid')
         self.pub = self.create_publisher(Twist, '/turtle1/cmd_vel', 10)
         self.create_subscription(Pose, '/turtle1/pose', self.on_pose, 10)
+        self.declare_parameter('speed', 2.0)
+        self.declare_parameter('turn_rate', 2.0)
 
     def on_pose(self, pose):
         # the point 1.5 units ahead of the turtle
@@ -17,11 +19,15 @@ class Avoid(Node):
         y = pose.y + 1.5 * math.sin(pose.theta)
 
         msg = Twist()
+        speed = self.get_parameter('speed').value
+        turn_rate = self.get_parameter('turn_rate').value
+
         if 0.5 < x < 10.5 and 0.5 < y < 10.5:
-            msg.linear.x = 2.0    # clear: drive
+            msg.linear.x = speed
         else:
-            msg.linear.x = 0.5    # wall ahead: slow and turn
-            msg.angular.z = 2.0
+            msg.linear.x = 0.5
+            msg.angular.z = turn_rate
+
         self.pub.publish(msg)
 
 
